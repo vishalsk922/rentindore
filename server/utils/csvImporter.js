@@ -1,19 +1,12 @@
 const fs = require('fs');
 const path = require('path');
+const mongoose = require('mongoose');
 const User = require('../models/User');
 const Listing = require('../models/Listing');
+const { assignRoomImages } = require('./roomImageAssigner');
 
 const DEFAULT_CSV_PATH = path.join(__dirname, '..', 'data', 'listings.csv');
 const GEOCACHE_PATH = path.join(__dirname, '..', 'data', 'geocache.json');
-
-const PG_HOSTEL_FALLBACK_IMAGES = [
-  'https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=900&q=80',
-  'https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=900&q=80',
-  'https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=900&q=80',
-  'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=80',
-  'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=900&q=80',
-  'https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&fit=crop&w=900&q=80',
-];
 
 const LOCALITY_NORMALIZATION = {
   'vijaynagar': 'Vijay Nagar',
@@ -486,12 +479,6 @@ async function importListingsFromCsv({
       ? row.full_address
       : `${area}, Indore, Madhya Pradesh`;
 
-    // Strictly use default PG/Hostel fallback images (do NOT use photo_url_1 or image_url)
-    const fallbackImg1 =
-      PG_HOSTEL_FALLBACK_IMAGES[idx % PG_HOSTEL_FALLBACK_IMAGES.length];
-    const fallbackImg2 =
-      PG_HOSTEL_FALLBACK_IMAGES[(idx + 1) % PG_HOSTEL_FALLBACK_IMAGES.length];
-
     const sourceUrl =
       row.property_detail_url ||
       row.roomniva_listing_url ||
@@ -517,7 +504,20 @@ async function importListingsFromCsv({
     const availability =
       row.availability || 'Confirm availability on source listing';
 
+    const listingId = new mongoose.Types.ObjectId();
+    const furnishing = ['PG', 'Hostel'].includes(propertyType) ? 'Furnished' : 'Semi';
+    const images = assignRoomImages({
+      _id: listingId,
+      title,
+      area,
+      propertyType,
+      bhk,
+      sharingOptions,
+      furnishing,
+    });
+
     toInsert.push({
+      _id: listingId,
       owner: ownerAccount._id,
       title,
       description: `${title} is a ${propertyType.toLowerCase()} listed in ${area}, Indore${
@@ -535,14 +535,14 @@ async function importListingsFromCsv({
       maintenance: 0,
       electricityIncluded: false,
       brokerage: 0,
-      furnishing: ['PG', 'Hostel'].includes(propertyType) ? 'Furnished' : 'Semi',
+      furnishing,
       genderAllowed,
       area,
       address,
       location,
       approximateLocation,
       amenities,
-      images: [fallbackImg1, fallbackImg2],
+      images,
       verified: false, // Never inherit source_claimed_verified into verified
       source: {
         website: row.source_website || 'Public Source',

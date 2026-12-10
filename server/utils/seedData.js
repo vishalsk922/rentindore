@@ -1,40 +1,9 @@
+const mongoose = require('mongoose');
 const User = require('../models/User');
 const Listing = require('../models/Listing');
 const Review = require('../models/Review');
 const VisitRequest = require('../models/VisitRequest');
-
-const UNSPLASH_IMAGES = {
-  PG: [
-    'https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=900&q=80',
-    'https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=900&q=80',
-    'https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=900&q=80',
-    'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=80',
-  ],
-  Flat: [
-    'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=900&q=80',
-    'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=900&q=80',
-    'https://images.unsplash.com/photo-1493809842364-78817add7ffb?auto=format&fit=crop&w=900&q=80',
-    'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=900&q=80',
-  ],
-  Room: [
-    'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=900&q=80',
-    'https://images.unsplash.com/photo-1540518614846-7eded433c457?auto=format&fit=crop&w=900&q=80',
-    'https://images.unsplash.com/photo-1598928506311-c55ded91a20c?auto=format&fit=crop&w=900&q=80',
-    'https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=900&q=80',
-  ],
-  Hostel: [
-    'https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=900&q=80',
-    'https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=900&q=80',
-    'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=900&q=80',
-    'https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&fit=crop&w=900&q=80',
-  ],
-  House: [
-    'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80',
-    'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=900&q=80',
-    'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&q=80',
-    'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=900&q=80',
-  ],
-};
+const { assignRoomImages } = require('./roomImageAssigner');
 
 const INDORE_LOCALITIES = [
   { area: 'Park Road', lat: 22.7248, lng: 75.8725, street: 'Near SGSITS Main Gate, Park Road' },
@@ -227,14 +196,19 @@ async function seedDatabase({ clearExisting = true, silent = false } = {}) {
     const latOffset = (((idx * 37) % 13) - 6) * 0.0008;
     const lngOffset = (((idx * 53) % 13) - 6) * 0.0008;
 
-    const pool = UNSPLASH_IMAGES[tpl.type] || UNSPLASH_IMAGES.Flat;
-    const img1 = pool[idx % pool.length];
-    const img2 = pool[(idx + 1) % pool.length];
-    const img3 = pool[(idx + 2) % pool.length];
-
     const owner = owners[idx % owners.length];
+    const listingId = new mongoose.Types.ObjectId();
+    const images = assignRoomImages({
+      _id: listingId,
+      title: tpl.title,
+      area: tpl.area,
+      propertyType: tpl.type,
+      bhk: tpl.bhk,
+      furnishing: tpl.furn,
+    });
 
     return {
+      _id: listingId,
       owner: owner._id,
       title: tpl.title,
       description: `${tpl.title} is a well-maintained ${tpl.furn.toLowerCase()} ${tpl.type.toLowerCase()} located at ${loc.street}, ${tpl.area}, Indore. Ideal for ${
@@ -258,7 +232,7 @@ async function seedDatabase({ clearExisting = true, silent = false } = {}) {
         lng: Number((loc.lng + lngOffset).toFixed(5)),
       },
       amenities: tpl.amenities,
-      images: [img1, img2, img3],
+      images,
       availableFrom: new Date(Date.now() + (idx % 7) * 86400000),
       verified: tpl.verified,
       views: 25 + ((idx * 17) % 180),

@@ -48,8 +48,7 @@ const INITIAL_FORM = {
   address: '',
   location: { lat: 22.7244, lng: 75.8719 },
   amenities: ['WiFi', 'Water Purifier'],
-  imagesText:
-    'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=900&q=80',
+  imagesText: '/images/rooms/flat/01.webp',
 };
 
 export default function OwnerDashboardPage() {

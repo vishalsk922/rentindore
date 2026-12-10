@@ -7,7 +7,8 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "seed": "node seed.js",
-    "import": "node importCsv.js"
+    "import": "node importCsv.js",
+    "update-images": "node updateImages.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

@@ -213,7 +213,7 @@ export default function ListingDetailPage() {
 
   const images = listing.images?.length
     ? listing.images
-    : ['https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=900&q=80'];
+    : ['/images/rooms/flat/01.webp'];
   const totalFirstMonth =
     Number(listing.rent || 0) +
     Number(listing.deposit || 0) +
@@ -281,6 +281,9 @@ export default function ListingDetailPage() {
             alt={listing.title}
             className="h-full w-full object-cover transition hover:scale-[1.02]"
           />
+          <span className="absolute bottom-3 left-3 rounded-lg bg-black/60 px-2.5 py-1 text-[11px] font-medium text-white/95 backdrop-blur-sm">
+            Representative image
+          </span>
           <span className="absolute bottom-3 right-3 rounded-lg bg-black/60 px-3 py-1 text-xs font-semibold text-white backdrop-blur-sm">
             Click to expand ({activeImage + 1}/{images.length})
           </span>
@@ -793,12 +796,15 @@ export default function ListingDetailPage() {
           >
             <ChevronLeft className="h-6 w-6" />
           </button>
-          <div className="max-h-[82vh] max-w-4xl overflow-hidden rounded-2xl">
+          <div className="relative max-h-[82vh] max-w-4xl overflow-hidden rounded-2xl">
             <ImageWithFallback
               src={images[activeImage]}
               alt={listing.title}
               className="max-h-[82vh] w-auto object-contain"
             />
+            <span className="absolute bottom-3 left-3 rounded-lg bg-black/65 px-2.5 py-1 text-[11px] font-medium text-white/95">
+              Representative image
+            </span>
           </div>
           <button
             type="button"

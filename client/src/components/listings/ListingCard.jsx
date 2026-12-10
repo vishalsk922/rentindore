@@ -92,10 +92,10 @@ export default function ListingCard({ listing, index = 0, showMatchScore = false
           </button>
         </div>
 
-        {/* Match Score or Zero Brokerage Bottom Pill */}
-        <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
-          <span className="rounded-lg bg-[#0B2545]/85 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-sm">
-            ₹0 Brokerage
+        {/* Bottom Corners: Representative image & Match Score */}
+        <div className="pointer-events-none absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2">
+          <span className="rounded-md bg-black/60 px-2 py-0.5 text-[10px] font-medium text-white/95 backdrop-blur-sm">
+            Representative image
           </span>
           {(showMatchScore || typeof matchScore === 'number') && typeof matchScore === 'number' && (
             <span
@@ -198,6 +198,9 @@ export default function ListingCard({ listing, index = 0, showMatchScore = false
               {listing.rentRangeText ? listing.rentRangeText : formatINR(listing.rent)}
             </span>
             <span className="text-xs font-medium text-slate-500 dark:text-slate-400">/month</span>
+            <span className="ml-1.5 rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+              ₹0 Brokerage
+            </span>
           </div>
           <Link
             href={`/listings/${listing._id}`}
