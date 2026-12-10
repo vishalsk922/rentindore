@@ -45,6 +45,12 @@ const TESTIMONIALS = [
   },
 ];
 
+const TEAM_MEMBERS = [
+  { initials: 'VM', name: 'Vishal Kumar Mohaniya', role: 'B.Tech IT, SGSITS Indore' },
+  { initials: 'SM', name: 'Sandeep More', role: 'B.Tech IT, SGSITS Indore' },
+  { initials: 'SC', name: 'Sujeet Choukikar', role: 'B.Tech IT, SGSITS Indore' },
+];
+
 export default function HomePage() {
   const router = useRouter();
   const [area, setArea] = useState('');
@@ -455,6 +461,50 @@ export default function HomePage() {
             </div>
           </div>
         </div>
+      </section>
+
+      {/* OUR TEAM */}
+      <section className="mx-auto max-w-5xl px-4 pb-16 pt-2 sm:px-6 lg:px-8">
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.45 }}
+        >
+          <div className="text-center">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#14B8A6]">
+              Our Team
+            </span>
+            <h2 className="mt-1 text-xl font-extrabold text-[#0B2545] dark:text-white sm:text-2xl">
+              Built at SGSITS Indore
+            </h2>
+          </div>
+
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+            {TEAM_MEMBERS.map((member, idx) => (
+              <motion.div
+                key={member.name}
+                initial={{ opacity: 0, y: 10 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.35, delay: idx * 0.08 }}
+                className="flex items-center gap-3.5 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-[#0D2029]"
+              >
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#0F5257] to-[#14B8A6] text-sm font-extrabold text-white">
+                  {member.initials}
+                </div>
+                <div className="min-w-0">
+                  <div className="truncate text-sm font-extrabold text-[#0B2545] dark:text-white">
+                    {member.name}
+                  </div>
+                  <div className="text-xs text-slate-500 dark:text-slate-400">
+                    {member.role}
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </motion.div>
       </section>
     </div>
   );

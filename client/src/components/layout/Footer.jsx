@@ -75,6 +75,9 @@ export default function Footer() {
             SGSITS Indore · Department of Information Technology (Major Project)
           </p>
         </div>
+        <p className="mt-3 text-center text-[11px] text-slate-400 dark:text-slate-500">
+          Designed &amp; developed by Vishal Kumar Mohaniya, Sandeep More &amp; Sujeet Choukikar — Dept. of IT, SGSITS Indore
+        </p>
       </div>
     </footer>
   );
